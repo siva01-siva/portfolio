@@ -14,18 +14,21 @@ window.addEventListener("load", () => {
 
         const loader = document.querySelector(".loader");
 
+        if (!loader) return;
+
         loader.style.opacity = "0";
         loader.style.pointerEvents = "none";
         loader.style.transition = "opacity 0.8s ease";
 
         setTimeout(() => {
-            loader.remove();
+            if (loader) {
+                loader.remove();
+            }
         }, 900);
 
     }, 1800);
 
 });
-
 
 
 /* ==========================================
@@ -50,11 +53,15 @@ document.addEventListener("mousemove", (event) => {
     mouseX = event.clientX;
     mouseY = event.clientY;
 
-    cursorDot.style.left =
-        mouseX + "px";
+    if (cursorDot) {
 
-    cursorDot.style.top =
-        mouseY + "px";
+        cursorDot.style.left =
+            mouseX + "px";
+
+        cursorDot.style.top =
+            mouseY + "px";
+
+    }
 
 });
 
@@ -64,11 +71,15 @@ function animateCursor() {
     ringX += (mouseX - ringX) * 0.13;
     ringY += (mouseY - ringY) * 0.13;
 
-    cursorRing.style.left =
-        ringX + "px";
+    if (cursorRing) {
 
-    cursorRing.style.top =
-        ringY + "px";
+        cursorRing.style.left =
+            ringX + "px";
+
+        cursorRing.style.top =
+            ringY + "px";
+
+    }
 
     requestAnimationFrame(animateCursor);
 }
@@ -86,18 +97,21 @@ hoverElements.forEach((element) => {
 
     element.addEventListener("mouseenter", () => {
 
-        cursorRing.classList.add("active");
+        if (cursorRing) {
+            cursorRing.classList.add("active");
+        }
 
     });
 
     element.addEventListener("mouseleave", () => {
 
-        cursorRing.classList.remove("active");
+        if (cursorRing) {
+            cursorRing.classList.remove("active");
+        }
 
     });
 
 });
-
 
 
 /* ==========================================
@@ -114,14 +128,19 @@ window.addEventListener("scroll", () => {
         window.innerHeight;
 
     const progress =
-        (scrollTop / height) * 100;
+        height > 0
+            ? (scrollTop / height) * 100
+            : 0;
 
-    document.querySelector(
-        ".scroll-progress"
-    ).style.width = progress + "%";
+    const progressBar =
+        document.querySelector(".scroll-progress");
+
+    if (progressBar) {
+        progressBar.style.width =
+            progress + "%";
+    }
 
 });
-
 
 
 /* ==========================================
@@ -133,206 +152,217 @@ const canvas =
         "particleCanvas"
     );
 
-const ctx =
-    canvas.getContext("2d");
+if (canvas) {
+
+    const ctx =
+        canvas.getContext("2d");
+
+    let particles = [];
+
+    let particleCount =
+        window.innerWidth < 700
+            ? 45
+            : 90;
 
 
-let particles = [];
+    function resizeCanvas() {
 
-let particleCount =
-    window.innerWidth < 700
-        ? 45
-        : 90;
+        const dpr =
+            window.devicePixelRatio || 1;
 
+        canvas.width =
+            window.innerWidth * dpr;
 
-function resizeCanvas() {
+        canvas.height =
+            window.innerHeight * dpr;
 
-    canvas.width =
-        window.innerWidth *
-        window.devicePixelRatio;
+        canvas.style.width =
+            window.innerWidth + "px";
 
-    canvas.height =
-        window.innerHeight *
-        window.devicePixelRatio;
+        canvas.style.height =
+            window.innerHeight + "px";
 
-    canvas.style.width =
-        window.innerWidth + "px";
-
-    canvas.style.height =
-        window.innerHeight + "px";
-
-    ctx.scale(
-        window.devicePixelRatio,
-        window.devicePixelRatio
-    );
-
-}
-
-
-resizeCanvas();
-
-
-window.addEventListener(
-    "resize",
-    () => {
-
-        location.reload();
-
-    }
-);
-
-
-class Particle {
-
-    constructor() {
-
-        this.x =
-            Math.random() *
-            window.innerWidth;
-
-        this.y =
-            Math.random() *
-            window.innerHeight;
-
-        this.size =
-            Math.random() * 1.7 + .4;
-
-        this.speedX =
-            (Math.random() - .5) *
-            .25;
-
-        this.speedY =
-            (Math.random() - .5) *
-            .25;
-
-        this.alpha =
-            Math.random() *
-            .5 + .15;
-
-    }
-
-
-    update() {
-
-        this.x +=
-            this.speedX;
-
-        this.y +=
-            this.speedY;
-
-
-        if (
-            this.x < 0 ||
-            this.x > window.innerWidth
-        ) {
-
-            this.speedX *= -1;
-
-        }
-
-
-        if (
-            this.y < 0 ||
-            this.y > window.innerHeight
-        ) {
-
-            this.speedY *= -1;
-
-        }
-
-    }
-
-
-    draw() {
-
-        ctx.beginPath();
-
-        ctx.arc(
-            this.x,
-            this.y,
-            this.size,
+        ctx.setTransform(
+            dpr,
             0,
-            Math.PI * 2
+            0,
+            dpr,
+            0,
+            0
         );
 
-        ctx.fillStyle =
-            `rgba(0,255,255,${this.alpha})`;
-
-        ctx.fill();
+        particleCount =
+            window.innerWidth < 700
+                ? 45
+                : 90;
 
     }
 
-}
+
+    resizeCanvas();
 
 
-for (
-    let i = 0;
-    i < particleCount;
-    i++
-) {
-
-    particles.push(
-        new Particle()
+    // IMPORTANT:
+    // Do NOT reload the page on resize.
+    // Mobile browsers resize the viewport naturally.
+    window.addEventListener(
+        "resize",
+        resizeCanvas
     );
 
-}
+
+    class Particle {
+
+        constructor() {
+
+            this.x =
+                Math.random() *
+                window.innerWidth;
+
+            this.y =
+                Math.random() *
+                window.innerHeight;
+
+            this.size =
+                Math.random() * 1.7 + 0.4;
+
+            this.speedX =
+                (Math.random() - 0.5) *
+                0.25;
+
+            this.speedY =
+                (Math.random() - 0.5) *
+                0.25;
+
+            this.alpha =
+                Math.random() *
+                0.5 + 0.15;
+
+        }
 
 
-function connectParticles() {
+        update() {
+
+            this.x +=
+                this.speedX;
+
+            this.y +=
+                this.speedY;
+
+
+            if (
+                this.x < 0 ||
+                this.x > window.innerWidth
+            ) {
+
+                this.speedX *= -1;
+
+            }
+
+
+            if (
+                this.y < 0 ||
+                this.y > window.innerHeight
+            ) {
+
+                this.speedY *= -1;
+
+            }
+
+        }
+
+
+        draw() {
+
+            ctx.beginPath();
+
+            ctx.arc(
+                this.x,
+                this.y,
+                this.size,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle =
+                `rgba(0,255,255,${this.alpha})`;
+
+            ctx.fill();
+
+        }
+
+    }
+
 
     for (
-        let a = 0;
-        a < particles.length;
-        a++
+        let i = 0;
+        i < particleCount;
+        i++
     ) {
 
+        particles.push(
+            new Particle()
+        );
+
+    }
+
+
+    function connectParticles() {
+
         for (
-            let b = a + 1;
-            b < particles.length;
-            b++
+            let a = 0;
+            a < particles.length;
+            a++
         ) {
 
-            const dx =
-                particles[a].x -
-                particles[b].x;
+            for (
+                let b = a + 1;
+                b < particles.length;
+                b++
+            ) {
 
-            const dy =
-                particles[a].y -
-                particles[b].y;
+                const dx =
+                    particles[a].x -
+                    particles[b].x;
 
-            const distance =
-                Math.sqrt(
-                    dx * dx +
-                    dy * dy
-                );
+                const dy =
+                    particles[a].y -
+                    particles[b].y;
+
+                const distance =
+                    Math.sqrt(
+                        dx * dx +
+                        dy * dy
+                    );
 
 
-            if (distance < 110) {
+                if (distance < 110) {
 
-                ctx.beginPath();
+                    ctx.beginPath();
 
-                ctx.strokeStyle =
-                    `rgba(
-                        0,
-                        255,
-                        255,
-                        ${0.08 -
-                        distance / 1800}
-                    )`;
+                    ctx.strokeStyle =
+                        `rgba(
+                            0,
+                            255,
+                            255,
+                            ${0.08 - distance / 1800}
+                        )`;
 
-                ctx.lineWidth = .5;
+                    ctx.lineWidth = 0.5;
 
-                ctx.moveTo(
-                    particles[a].x,
-                    particles[a].y
-                );
+                    ctx.moveTo(
+                        particles[a].x,
+                        particles[a].y
+                    );
 
-                ctx.lineTo(
-                    particles[b].x,
-                    particles[b].y
-                );
+                    ctx.lineTo(
+                        particles[b].x,
+                        particles[b].y
+                    );
 
-                ctx.stroke();
+                    ctx.stroke();
+
+                }
 
             }
 
@@ -340,40 +370,40 @@ function connectParticles() {
 
     }
 
+
+    function animateParticles() {
+
+        ctx.clearRect(
+            0,
+            0,
+            window.innerWidth,
+            window.innerHeight
+        );
+
+
+        particles.forEach(
+            particle => {
+
+                particle.update();
+                particle.draw();
+
+            }
+        );
+
+
+        connectParticles();
+
+
+        requestAnimationFrame(
+            animateParticles
+        );
+
+    }
+
+
+    animateParticles();
+
 }
-
-
-function animateParticles() {
-
-    ctx.clearRect(
-        0,
-        0,
-        window.innerWidth,
-        window.innerHeight
-    );
-
-
-    particles.forEach(
-        particle => {
-
-            particle.update();
-            particle.draw();
-
-        }
-    );
-
-
-    connectParticles();
-
-    requestAnimationFrame(
-        animateParticles
-    );
-
-}
-
-
-animateParticles();
-
 
 
 /* ==========================================
@@ -408,7 +438,7 @@ const observer =
 
         },
         {
-            threshold: .12
+            threshold: 0.12
         }
     );
 
@@ -420,7 +450,6 @@ revealSections.forEach(
 
     }
 );
-
 
 
 /* ==========================================
@@ -440,85 +469,96 @@ const orbitTwo =
     document.querySelector(".orbit-two");
 
 
-hero.addEventListener(
-    "mousemove",
-    (event) => {
+if (hero && profile) {
 
-        if (
-            window.innerWidth < 900
-        ) return;
+    hero.addEventListener(
+        "mousemove",
+        (event) => {
 
-
-        const rect =
-            hero.getBoundingClientRect();
+            if (
+                window.innerWidth < 900
+            ) return;
 
 
-        const x =
-            event.clientX -
-            rect.left;
-
-        const y =
-            event.clientY -
-            rect.top;
+            const rect =
+                hero.getBoundingClientRect();
 
 
-        const centerX =
-            rect.width / 2;
+            const x =
+                event.clientX -
+                rect.left;
 
-        const centerY =
-            rect.height / 2;
-
-
-        const rotateY =
-            (x - centerX) /
-            45;
-
-        const rotateX =
-            (centerY - y) /
-            45;
+            const y =
+                event.clientY -
+                rect.top;
 
 
-        profile.style.transform =
-            `
-            perspective(1200px)
-            rotateX(${rotateX}deg)
-            rotateY(${rotateY}deg)
-            translateZ(15px)
-            `;
+            const centerX =
+                rect.width / 2;
+
+            const centerY =
+                rect.height / 2;
 
 
-        orbitOne.style.transform =
-            `
-            rotateX(65deg)
-            rotateZ(${rotateY * 2}deg)
-            `;
+            const rotateY =
+                (x - centerX) /
+                45;
+
+            const rotateX =
+                (centerY - y) /
+                45;
 
 
-        orbitTwo.style.transform =
-            `
-            rotateX(65deg)
-            rotateZ(${-rotateY * 2}deg)
-            `;
+            profile.style.transform =
+                `
+                perspective(1200px)
+                rotateX(${rotateX}deg)
+                rotateY(${rotateY}deg)
+                translateZ(15px)
+                `;
 
-    }
-);
+
+            if (orbitOne) {
+
+                orbitOne.style.transform =
+                    `
+                    rotateX(65deg)
+                    rotateZ(${rotateY * 2}deg)
+                    `;
+
+            }
 
 
-hero.addEventListener(
-    "mouseleave",
-    () => {
+            if (orbitTwo) {
 
-        profile.style.transform =
-            `
-            perspective(1200px)
-            rotateX(0deg)
-            rotateY(0deg)
-            translateZ(0)
-            `;
+                orbitTwo.style.transform =
+                    `
+                    rotateX(65deg)
+                    rotateZ(${-rotateY * 2}deg)
+                    `;
 
-    }
-);
+            }
 
+        }
+    );
+
+
+    hero.addEventListener(
+        "mouseleave",
+        () => {
+
+            profile.style.transform =
+                `
+                perspective(1200px)
+                rotateX(0deg)
+                rotateY(0deg)
+                translateZ(0)
+                `;
+
+        }
+    );
+
+}
 
 
 /* ==========================================
@@ -557,8 +597,8 @@ magneticButtons.forEach(
                 button.style.transform =
                     `
                     translate(
-                        ${x * .18}px,
-                        ${y * .18}px
+                        ${x * 0.18}px,
+                        ${y * 0.18}px
                     )
                     `;
 
@@ -578,7 +618,6 @@ magneticButtons.forEach(
 
     }
 );
-
 
 
 /* ==========================================
@@ -649,7 +688,6 @@ cards.forEach(card => {
 });
 
 
-
 /* ==========================================
    SMOOTH SECTION PARALLAX
 ========================================== */
@@ -671,13 +709,12 @@ window.addEventListener(
         if (heroGrid) {
 
             heroGrid.style.transform =
-                `translateY(${scroll * .15}px)`;
+                `translateY(${scroll * 0.15}px)`;
 
         }
 
     }
 );
-
 
 
 /* ==========================================
